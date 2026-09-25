@@ -15,7 +15,7 @@ Most inventory apps assume every product comes in a barcoded package. Real India
 
 ShopEase handles both: packaged products via standard barcode scanning, and **loose/unpackaged items via shop-generated barcodes with decimal-quantity tracking** — so a shopkeeper can run their entire inventory from one phone.
 
-🏆 **1st Prize, LTCE Mumbai Mini Project Competition (2024)**
+🏆 **1st Prize, LTCE Mumbai Mini Project Competition (2026)**
 
 [📲 Features](#-features) · [🏗️ Architecture](#️-architecture) · [🗄️ Firebase Schema](#️-firebase-schema) · [🚀 Getting Started](#-getting-started) · [📸 Screenshots](#-screenshots)
 
