@@ -42,4 +42,8 @@ public class DashboardViewModel extends AndroidViewModel {
     public LiveData<List<ProductModel>> getLowStockProducts() {
         return productRepository.getLowStockProducts();
     }
+
+    public LiveData<List<ProductModel>> getLowStockProducts(int threshold) {
+        return productRepository.getLowStockProducts(threshold);
+    }
 }

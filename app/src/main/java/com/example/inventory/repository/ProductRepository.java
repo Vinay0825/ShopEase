@@ -2,6 +2,7 @@ package com.example.inventory.repository;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.Transformations;
 
 import com.example.inventory.model.ProductModel;
 import com.google.firebase.Timestamp;
@@ -99,35 +100,30 @@ public class ProductRepository {
         return productsList;
     }
 
-    public LiveData<List<ProductModel>> getLowStockProducts(int fallbackThreshold) {
-        MutableLiveData<List<ProductModel>> productsList = new MutableLiveData<>();
-        getProductsRef().addSnapshotListener((value, error) -> {
-            if (value != null) {
-                List<ProductModel> list = new ArrayList<>();
-                for (DocumentSnapshot doc : value.getDocuments()) {
-                    ProductModel p = doc.toObject(ProductModel.class);
-                    if (p != null) {
-                        double effectiveStock = (p.getUnit() != null &&
-                            (p.getUnit().equalsIgnoreCase("kg") || p.getUnit().equalsIgnoreCase("g") ||
-                             p.getUnit().equalsIgnoreCase("l")  || p.getUnit().equalsIgnoreCase("ml")))
-                            ? p.getCurrentStockDecimal()
-                            : (double) p.getCurrentStock();
-                        int threshold = (p.getLowStockThreshold() > 0)
-                            ? p.getLowStockThreshold()
-                            : fallbackThreshold;
-                        if (effectiveStock <= threshold) {
-                            list.add(p);
-                        }
-                    }
-                }
-                productsList.setValue(list);
-            }
-        });
-        return productsList;
-    }
-
     public LiveData<List<ProductModel>> getLowStockProducts() {
         return getLowStockProducts(com.example.inventory.utils.AppPrefs.DEFAULT_THRESHOLD);
+    }
+
+    public LiveData<List<ProductModel>> getLowStockProducts(int threshold) {
+        return Transformations.map(getAllProducts(), products -> {
+            List<ProductModel> lowStock = new ArrayList<>();
+            if (products != null) {
+                for (ProductModel p : products) {
+                    double effectiveStock = ProductModel.isDecimalUnit(p.getUnit())
+                            ? p.getCurrentStockDecimal()
+                            : (double) p.getCurrentStock();
+
+                    int checkThreshold = (p.getLowStockThreshold() > 0)
+                            ? p.getLowStockThreshold()
+                            : threshold;
+
+                    if (effectiveStock <= checkThreshold) {
+                        lowStock.add(p);
+                    }
+                }
+            }
+            return lowStock;
+        });
     }
 
     public LiveData<List<ProductModel>> getExpiringProducts() {

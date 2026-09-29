@@ -86,6 +86,7 @@ public class LowStockAlertsFragment extends Fragment {
             prefs.edit().putInt(AppPrefs.KEY_THRESHOLD, value).apply();
             confirmBtn.setEnabled(false);
             productViewModel.getLowStockProducts(value).observe(getViewLifecycleOwner(), products -> {
+
                 if (binding == null) return;
                 if (products == null || products.isEmpty()) {
                     binding.noAlertsView.setVisibility(View.VISIBLE);
@@ -169,9 +170,15 @@ public class LowStockAlertsFragment extends Fragment {
             ProductModel product = products.get(position);
             holder.binding.alertProductName.setText(product.getName());
             holder.binding.alertCurrentStock.setText(product.getStockDisplay() + " left");
-            
+
             AnalyticsModel am = findAnalytics(product.getBarcode());
             int suggested = StockRulesEngine.suggestRestock(product, am);
+            if (suggested == 0) {
+                int threshold = (product.getLowStockThreshold() > 0)
+                        ? product.getLowStockThreshold()
+                        : com.example.inventory.utils.AppPrefs.DEFAULT_THRESHOLD;
+                suggested = threshold * 2;
+            }
             holder.binding.alertSuggestedRestock.setText("Suggested restock: " + suggested + " " + product.getUnit());
 
             String b64 = product.getImageBase64();

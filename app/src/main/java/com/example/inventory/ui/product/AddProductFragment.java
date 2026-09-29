@@ -261,7 +261,7 @@ public class AddProductFragment extends Fragment {
 
     private void setupUnitDropdown() {
         if (binding == null) return;
-        String[] units = {"pcs", "kg", "g", "L", "ml", "Dozen", "Pack", "Box"};
+        String[] units = {"pcs", "kg", "g", "L", "ml"};
         binding.unitDropdown.setAdapter(new ArrayAdapter<>(requireContext(), android.R.layout.simple_dropdown_item_1line, units));
     }
 

@@ -150,6 +150,13 @@ public class MainActivity extends AppCompatActivity {
 
             // WITH:
             if (mAuth.getCurrentUser() != null) {
+                // Read saved threshold
+                android.content.SharedPreferences prefs = getSharedPreferences(
+                        com.example.inventory.utils.AppPrefs.PREFS_NAME, Context.MODE_PRIVATE);
+                int globalThreshold = prefs.getInt(
+                        com.example.inventory.utils.AppPrefs.KEY_THRESHOLD,
+                        com.example.inventory.utils.AppPrefs.DEFAULT_THRESHOLD);
+
                 db.collection("users").document(mAuth.getUid())
                         .collection("products")
                         .get()
@@ -158,7 +165,17 @@ public class MainActivity extends AppCompatActivity {
                                     : querySnapshot.getDocuments()) {
                                 ProductModel product = doc.toObject(ProductModel.class);
                                 if (product == null) continue;
-                                if (com.example.inventory.utils.StockRulesEngine.isLowStock(product)) {
+
+                                // Check against saved threshold
+                                double effectiveStock = ProductModel.isDecimalUnit(product.getUnit())
+                                        ? product.getCurrentStockDecimal()
+                                        : (double) product.getCurrentStock();
+
+                                int thresh = (product.getLowStockThreshold() > 0)
+                                        ? product.getLowStockThreshold()
+                                        : globalThreshold;
+
+                                if (effectiveStock <= thresh) {
                                     LowStockNotificationManager.sendLowStockNotification(
                                             MainActivity.this,
                                             product.getName(),

@@ -43,10 +43,16 @@ public class DailyReminderWorker extends Worker {
                      p.getUnit().equalsIgnoreCase("l") || p.getUnit().equalsIgnoreCase("ml")))
                     ? p.getCurrentStockDecimal() : (double) p.getCurrentStock();
 
-                // WITH:
+                // Read global threshold from SharedPreferences
+                android.content.SharedPreferences prefs = getApplicationContext().getSharedPreferences(
+                        com.example.inventory.utils.AppPrefs.PREFS_NAME, Context.MODE_PRIVATE);
+                int globalThreshold = prefs.getInt(
+                        com.example.inventory.utils.AppPrefs.KEY_THRESHOLD,
+                        com.example.inventory.utils.AppPrefs.DEFAULT_THRESHOLD);
+
                 int threshold = (p.getLowStockThreshold() > 0)
                         ? p.getLowStockThreshold()
-                        : com.example.inventory.utils.AppPrefs.DEFAULT_THRESHOLD;
+                        : globalThreshold;
                 if (effectiveStock <= threshold) {
                     lowStockCount++;
                     LowStockNotificationManager.sendLowStockNotification(
@@ -76,10 +82,6 @@ public class DailyReminderWorker extends Worker {
 
             LowStockNotificationManager.sendDailySummaryNotification(
                 getApplicationContext(), lowStockCount, todayRevenue);
-
-            // Reschedule for next day
-            LowStockNotificationManager.scheduleDailyReminder(
-                getApplicationContext());
 
         } catch (Exception e) {
             return Result.retry();

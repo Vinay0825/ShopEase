@@ -1,6 +1,7 @@
 package com.example.inventory.ui.dashboard;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.os.Bundle;
@@ -47,6 +48,7 @@ public class DashboardFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         binding = FragmentDashboardBinding.inflate(inflater, container, false);
+        binding = FragmentDashboardBinding.inflate(inflater, container, false);
         return binding.getRoot();
     }
 
@@ -59,8 +61,14 @@ public class DashboardFragment extends Fragment {
         SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, yyyy", Locale.getDefault());
         binding.currentDateTag.setText("Today — " + sdf.format(new Date()));
 
-        // BUG 2 FIX: Move low stock observer to onViewCreated
-        viewModel.getLowStockProducts().observe(getViewLifecycleOwner(), products -> {
+        Context ctx = requireContext();
+        SharedPreferences prefs = ctx.getSharedPreferences(
+                com.example.inventory.utils.AppPrefs.PREFS_NAME, Context.MODE_PRIVATE);
+        int threshold = prefs.getInt(
+                com.example.inventory.utils.AppPrefs.KEY_THRESHOLD,
+                com.example.inventory.utils.AppPrefs.DEFAULT_THRESHOLD);
+
+        viewModel.getLowStockProducts(threshold).observe(getViewLifecycleOwner(), products -> {
             if (binding == null) return;
             int count = (products != null) ? products.size() : 0;
             binding.lowStockCountValue.setText(String.valueOf(count));

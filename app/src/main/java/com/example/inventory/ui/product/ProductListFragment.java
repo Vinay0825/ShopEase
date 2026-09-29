@@ -1,5 +1,7 @@
 package com.example.inventory.ui.product;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.Editable;
@@ -159,9 +161,18 @@ public class ProductListFragment extends Fragment {
             switch (filter) {
                 case "low_stock":
                     double stock = ProductModel.isDecimalUnit(p.getUnit()) ? p.getCurrentStockDecimal() : p.getCurrentStock();
+
+                    // Read global threshold from SharedPreferences
+                    SharedPreferences prefs = requireContext().getSharedPreferences(
+                            com.example.inventory.utils.AppPrefs.PREFS_NAME, Context.MODE_PRIVATE);
+                    int globalThreshold = prefs.getInt(
+                            com.example.inventory.utils.AppPrefs.KEY_THRESHOLD,
+                            com.example.inventory.utils.AppPrefs.DEFAULT_THRESHOLD);
+
                     int thresh = (p.getLowStockThreshold() > 0)
                             ? p.getLowStockThreshold()
-                            : com.example.inventory.utils.AppPrefs.DEFAULT_THRESHOLD;
+                            : globalThreshold;  // Use saved threshold, not DEFAULT
+
                     if (stock <= thresh) matchesFilter = true;
                     break;
                 case "all":

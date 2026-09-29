@@ -19,7 +19,6 @@ public class StockRulesEngine {
         return model.getTotalUnitsSold() > average * 1.5;
     }
 
-    // REPLACE entire isSlowMover method:
     public static boolean isSlowMover(AnalyticsModel analytics, ProductModel product) {
         if (product == null) return false;
 
@@ -32,10 +31,14 @@ public class StockRulesEngine {
             daysSinceCreated = 30;
         }
 
-        if (daysSinceCreated <= 7) return false;
+        if (daysSinceCreated <= 7) return false;  // New products exempt
 
         double unitsSold = (analytics != null) ? analytics.getTotalUnitsSold() : 0;
-        return unitsSold < 5;
+        double daysActive = Math.max(daysSinceCreated, 1);
+        double dailyAvg = unitsSold / daysActive;
+
+        // Slow mover = < 0.5 units/day (instead of < 5 all-time)
+        return dailyAvg < 0.5;
     }
 
     public static boolean isLowStock(ProductModel product) {
