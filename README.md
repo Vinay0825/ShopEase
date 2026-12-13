@@ -23,6 +23,10 @@ ShopEase handles both: packaged products via standard barcode scanning, and **lo
 
 ---
 
+## Project context
+
+Fourth-semester engineering mini-project, developed as a team project with Vinay Gupta as the primary developer. Awarded first prize at the LTCE mini-project competition in 2026. The application is an academic prototype designed for kirana retail workflows; commercial adoption has not been validated.
+
 ## ✨ Features
 
 ### 📦 Product & Loose Item Management
